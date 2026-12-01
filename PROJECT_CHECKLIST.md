@@ -12,7 +12,7 @@ This document tracks the end-to-end implementation status of the **MCP Knowledge
 | Metric | Current Status | Target |
 | :--- | :--- | :--- |
 | **Current Git Branch** | `feat-setup-mcp-environment` | Protected `main` via PR |
-| **Implementation Progress** | **100% Complete** (Production-Ready Architecture) | 100% (Production Cloud Deployment) |
+| **Implementation Progress** | **Phases 1–11 Complete** (Phase 12 Cloud Deployment Pending) | 100% (Production Cloud Deployment) |
 | **Automated Unit Tests** | **45 / 45 Passing** (100%) | 100% Pass Rate |
 | **Golden Evals Benchmark** | **8 / 8 Passing** (100.0% Pass Rate) | $\ge$ 80% Pass Gate |
 | **Local Offline LLMs** | **3 Models Integrated** (Qwen 2.5, Llama 3.2, DeepSeek-R1) | Multi-Model Local Fallback |
@@ -262,6 +262,27 @@ This document tracks the end-to-end implementation status of the **MCP Knowledge
   - [x] `Evaluations` (`/evals`): Golden benchmark dashboard showing pass rates (100%), citation verification scores, and prompt injection defense metrics.
   - [x] `Audit Logs` (`/audit`): Real-time audit log of all queries from the `execution_traces` database table with latency in milliseconds, user ID, status, and raw JSON trace viewer.
   - [x] `Settings` (`/settings`): System telemetry, connection cards for all 4 infrastructure services, integrated offline models, and one-click link to Swagger API docs.
+
+---
+
+## Phase 12: Pre-Cloud Hardening & Cloud Deployment (Pending)
+
+- [ ] **Step 1: Merge Feature Branch into `main` on GitHub**
+  - [ ] Open a Pull Request from `feat-setup-mcp-environment` → `main` on `Karuna212006/mcp-knowledge-service` and merge it so `main` has the full latest codebase.
+- [ ] **Step 2: Update CORS Settings for Cloud Domain**
+  - [ ] Update `CORSMiddleware` `allow_origins` in `apps/api/main.py` (or drive it from an environment variable) so the API allows requests from the deployed cloud frontend domain, not only `localhost`.
+- [ ] **Step 3: Remove Hardcoded `localhost` Link in Settings Page**
+  - [ ] Replace the hardcoded `http://localhost:8000/docs` link in `apps/web/src/pages/Settings.tsx` with `${API_BASE_URL}/docs` from `apps/web/src/services/api.ts`.
+- [ ] **Step 4: Choose & Configure Cloud AI Hosting (`OLLAMA_URL` / Hosted Model)**
+  - [ ] Decide whether to run Ollama on a larger cloud VM (8–16GB+ RAM / GPU) or switch to a hosted LLM/embedding provider, and update `OLLAMA_URL` / model settings accordingly.
+- [ ] **Step 5: Harden Authentication & Production Secrets**
+  - [ ] Replace demo user passwords (`password123` in `packages/harness/auth.py`) and remove automatic `alice` dev login in `apps/web/src/context/AppContext.tsx` (add a proper login flow).
+  - [ ] Set a strong, random `JWT_SECRET_KEY` in production (never use the default dev key).
+- [ ] **Step 6: Test Locally with Production-Like Environment Variables**
+  - [ ] Run and verify backend + frontend locally with `ENVIRONMENT=production`, cloud-like `.env` values, strong `JWT_SECRET_KEY`, and `npm run build` / `docker compose -f docker-compose.prod.yml` before deploying.
+- [ ] **Step 7: Deploy to Cloud Platform**
+  - [ ] Pick a cloud platform (e.g., Cloud VM with `docker-compose.prod.yml`, Vercel + Render/Railway + Supabase, or Kubernetes `k8s/`).
+  - [ ] Connect the `Karuna212006/mcp-knowledge-service` GitHub repo, configure all production environment variables, and deploy.
 
 ---
 
